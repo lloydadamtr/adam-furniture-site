@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adam Lloyd - Custom Furniture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;500;600&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── RESET ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #f7f6f3;
+      --ink:       #141414;
+      --soft:      #4a4a4a;
+      --dim:       #767676;
+      --rule:      #c8c5bf;
+      --gold:      #7a6540;
+      --gold-dec:  #a8926a;
+      --focus-clr: #2a5db0;
+      --px:        clamp(1.25rem, 6vw, 6.5rem);
+      --py:        clamp(2.5rem, 6vw, 5rem);
+      --gap:       clamp(0.35rem, 0.8vw, 0.65rem);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Assistant', 'Heebo', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-weight: 300;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* prevent scroll when lightbox is open */
+    body.lb-open { overflow: hidden; }
+
+    /* ── SKIP LINK ── */
+    .skip-link {
+      position: absolute;
+      top: -100%;
+      right: 0;
+      background: var(--ink);
+      color: #fff;
+      padding: 0.6rem 1.2rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-decoration: none;
+      z-index: 9999;
+      border-bottom-left-radius: 4px;
+      transition: top .15s;
+    }
+    .skip-link:focus { top: 0; }
+
+    /* ── GLOBAL FOCUS RING ── */
+    :focus-visible {
+      outline: 2.5px solid var(--focus-clr);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+
+    .eyebrow {
+      display: block;
+      font-size: 0.66rem;
+      font-weight: 400;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    /* ── TOPBAR ── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 99;
+      background: var(--bg);
+      border-bottom: 1px solid var(--rule);
+      padding: 0 var(--px);
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+.topbar-nav { display: flex; gap: 1.75rem; list-style: none; }
+
+    .topbar-nav a {
+      font-size: 0.75rem;
+      font-weight: 300;
+      color: var(--soft);
+      text-decoration: none;
+      letter-spacing: 0.08em;
+      transition: color .18s;
+    }
+    .topbar-nav a:hover { color: var(--ink); text-decoration: underline; }
+
+    /* ── HERO ── */
+    .hero {
+      padding: clamp(4rem, 10vw, 8rem) var(--px);
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .hero-title {
+      font-size: clamp(1.25rem, 3vw, 2.6rem);
+      font-weight: 300;
+      line-height: 1.3;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0 0.65em;
+    }
+
+    .hero-he {
+      direction: rtl;
+      unicode-bidi: isolate;
+      letter-spacing: 0.03em;
+    }
+
+    .hero-connector {
+      color: var(--gold);
+      font-weight: 300;
+      flex-shrink: 0;
+    }
+
+    .hero-en {
+      direction: ltr;
+      unicode-bidi: isolate;
+      letter-spacing: 0.18em;
+      font-weight: 300;
+    }
+
+    @media (max-width: 640px) {
+      .hero-title {
+        flex-direction: column;
+        gap: 0.6em 0;
+        font-size: clamp(1.15rem, 5vw, 1.6rem);
+      }
+      .hero-connector { display: none; }
+    }
+
+    /* ── GALLERY ── */
+    .gallery-section {
+      padding: var(--py) var(--px);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .gallery-counter {
+      font-size: 0.66rem;
+      color: var(--dim);
+      letter-spacing: 0.08em;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--gap);
+    }
+    @media (min-width: 640px)  { .gallery-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 1024px) { .gallery-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    /* ── GALLERY CARD ── */
+    .g-card {
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+    .g-card:focus-within .g-thumb::after { border-color: var(--focus-clr); }
+
+    .g-thumb {
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      background: #dedad3;
+      position: relative;
+    }
+
+    .g-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      max-width: 100%;
+      transition: transform .5s cubic-bezier(.25,.46,.45,.94), opacity .35s ease;
+    }
+
+    .g-card:hover .g-thumb img,
+    .g-card:focus-within .g-thumb img { transform: scale(1.045); opacity: .84; }
+
+    /* zoom icon hint on hover */
+    .g-thumb::before {
+      content: '+';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.6);
+      font-size: 2rem;
+      font-weight: 300;
+      color: #fff;
+      opacity: 0;
+      z-index: 2;
+      pointer-events: none;
+      transition: opacity .25s, transform .25s;
+    }
+    .g-card:hover .g-thumb::before { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+    .g-thumb::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 1.5px solid transparent;
+      pointer-events: none;
+      transition: border-color .28s ease;
+    }
+    .g-card:hover .g-thumb::after { border-color: var(--gold-dec); }
+
+    /* title line */
+    .g-title {
+      padding: 0.5rem 0 0.1rem;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color .2s;
+    }
+
+    /* description line */
+    .g-desc {
+      font-size: 0.65rem;
+      font-weight: 300;
+      color: var(--dim);
+      line-height: 1.45;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      transition: color .2s;
+    }
+
+    .g-card:hover .g-title,
+    .g-card:focus-within .g-title { color: var(--gold); }
+
+    /* debug: missing image */
+    .g-missing {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--gold);
+      text-align: center;
+      direction: ltr;
+      word-break: break-all;
+    }
+
+    /* ── LIGHTBOX ── */
+    .lb-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(10, 10, 10, 0.94);
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .lb-overlay.open { display: flex; }
+
+    .lb-box {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 880px;
+      width: 100%;
+      max-height: 92vh;
+    }
+
+    .lb-img-wrap {
+      width: 100%;
+      max-height: 72vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .lb-img-wrap img {
+      max-width: 100%;
+      max-height: 72vh;
+      object-fit: contain;
+      display: block;
+      border-radius: 1px;
+    }
+
+    .lb-caption {
+      margin-top: 1.25rem;
+      text-align: center;
+      color: #e8e5df;
+    }
+
+    .lb-caption-title {
+      font-size: 0.92rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    .lb-caption-desc {
+      font-size: 0.78rem;
+      font-weight: 300;
+      color: #a09a92;
+      margin-top: 0.3rem;
+      line-height: 1.6;
+    }
+
+    /* nav buttons (prev / next) */
+    .lb-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: 1px solid rgba(255,255,255,0.18);
+      color: #fff;
+      font-family: inherit;
+      font-size: 1.2rem;
+      font-weight: 300;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .2s, border-color .2s;
+    }
+    .lb-btn:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.4); }
+
+    .lb-prev { right: calc(100% + 1rem); }
+    .lb-next { left:  calc(100% + 1rem); }
+
+    /* hide nav on small screens — swipe would be better but out of scope */
+    @media (max-width: 700px) { .lb-prev, .lb-next { display: none; } }
+
+    /* close button */
+    .lb-close {
+      position: fixed;
+      top: 1.2rem;
+      left: 1.2rem;
+      background: none;
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      font-family: inherit;
+      font-size: 1rem;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .2s;
+      z-index: 1001;
+    }
+    .lb-close:hover { background: rgba(255,255,255,0.14); }
+
+    /* counter badge */
+    .lb-counter {
+      position: fixed;
+      top: 1.35rem;
+      right: 1.5rem;
+      font-size: 0.68rem;
+      color: rgba(255,255,255,0.45);
+      letter-spacing: 0.1em;
+      z-index: 1001;
+    }
+
+    /* dot indicators */
+    .lb-dots {
+      display: flex;
+      justify-content: center;
+      gap: 0.45rem;
+      margin-top: 1rem;
+      min-height: 10px;
+    }
+
+    .lb-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,0.28);
+      cursor: pointer;
+      padding: 0;
+      transition: background .2s, transform .2s;
+      flex-shrink: 0;
+    }
+    .lb-dot:hover               { background: rgba(255,255,255,0.6); }
+    .lb-dot.active              { background: #fff; transform: scale(1.25); }
+    .lb-dot:focus-visible       { outline: 2px solid var(--focus-clr); outline-offset: 3px; }
+
+    /* ── ABOUT ── */
+    .about-section {
+      padding: var(--py) var(--px);
+      border-bottom: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    @media (min-width: 780px) {
+      .about-section { grid-template-columns: 200px 1fr; gap: clamp(3rem, 7vw, 7rem); align-items: start; }
+    }
+
+    .about-sidebar { display: flex; flex-direction: column; gap: 0.3rem; }
+    .about-name { font-size: 0.95rem; font-weight: 600; }
+    .about-role { font-size: 0.75rem; color: var(--soft); }
+
+    .about-photo {
+      width: 100%;
+      max-width: 200px;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: 2px;
+      display: block;
+      margin-bottom: 0.75rem;
+    }
+    @media (max-width: 779px) {
+      .about-photo { max-width: 140px; }
+    }
+
+    .about-body {
+      font-size: clamp(0.95rem, 1.7vw, 1.15rem);
+      line-height: 1.95;
+      max-width: 640px;
+      border-right: 2px solid var(--gold-dec);
+      padding-right: 1.4rem;
+    }
+    .about-body p + p { margin-top: 1.1em; }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: var(--py) var(--px);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    @media (min-width: 600px) {
+      footer { grid-template-columns: 1fr 1fr; align-items: end; }
+    }
+
+    .footer-name { font-size: 1.15rem; font-weight: 600; }
+    .footer-sub  { font-size: 0.75rem; color: var(--soft); margin-top: 0.25rem; }
+
+    .footer-contact { display: flex; flex-direction: column; gap: 0.35rem; }
+
+    .contact-label {
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: color .2s;
+      display: inline-block;
+    }
+    a.contact-label:hover { color: var(--ink); text-decoration: underline; }
+
+    .contact-phone {
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: var(--ink);
+      text-decoration: none;
+      direction: ltr;
+      display: inline-block;
+      transition: color .2s;
+    }
+    .contact-phone:hover { color: var(--gold); text-decoration: underline; }
+
+    .contact-email {
+      font-size: 0.82rem;
+      font-weight: 400;
+      color: var(--soft);
+      text-decoration: none;
+      direction: ltr;
+      display: inline-block;
+      transition: color .2s;
+    }
+    .contact-email:hover { color: var(--gold); text-decoration: underline; }
+
+    /* ── FOOTER STRIP ── */
+    .footer-strip {
+      border-top: 1px solid var(--rule);
+      padding: 1rem var(--px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .footer-strip span { font-size: 0.65rem; color: var(--dim); letter-spacing: 0.06em; }
+
+    .a11y-link {
+      font-size: 0.65rem;
+      color: var(--soft);
+      text-decoration: underline;
+      letter-spacing: 0.04em;
+      transition: color .2s;
+    }
+    .a11y-link:hover { color: var(--ink); }
+
+    /* ── ACCESSIBILITY STATEMENT PANEL ── */
+    #a11y-statement {
+      display: none;
+      background: var(--ink);
+      color: #f0efec;
+      padding: 2.5rem var(--px);
+    }
+    #a11y-statement.open { display: block; }
+    #a11y-statement h2 { font-size: 1rem; font-weight: 600; margin-bottom: 1rem; }
+    #a11y-statement p  { font-size: 0.82rem; line-height: 1.85; max-width: 640px; }
+    #a11y-statement p + p { margin-top: 0.75rem; }
+
+    .a11y-close {
+      background: none;
+      border: 1px solid #f0efec;
+      color: #f0efec;
+      padding: 0.45rem 1rem;
+      font-family: inherit;
+      font-size: 0.75rem;
+      cursor: pointer;
+      margin-top: 1.5rem;
+      transition: background .2s;
+    }
+    .a11y-close:hover { background: rgba(255,255,255,0.12); }
+  </style>
+</head>
+<body>
+
+  <a class="skip-link" href="#main-content">דלג לתוכן הראשי</a>
+
+  <!-- ══ LIGHTBOX ══ -->
+  <div
+    class="lb-overlay"
+    id="lb-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-label="תצוגת תמונה מוגדלת"
+    aria-hidden="true"
+  >
+    <button class="lb-close" id="lb-close" aria-label="סגור תצוגה מוגדלת">✕</button>
+    <span class="lb-counter" id="lb-counter" aria-live="polite"></span>
+
+    <div class="lb-box">
+      <button class="lb-btn lb-prev" id="lb-prev" aria-label="תמונה קודמת">‹</button>
+
+      <div class="lb-img-wrap">
+        <img id="lb-img" src="" alt="" />
+      </div>
+
+      <div class="lb-caption">
+        <p class="lb-caption-title" id="lb-caption-title"></p>
+        <p class="lb-caption-desc"  id="lb-caption-desc"></p>
+        <div class="lb-dots" id="lb-dots" aria-label="ניווט בין תמונות הפרויקט" role="tablist"></div>
+      </div>
+
+      <button class="lb-btn lb-next" id="lb-next" aria-label="תמונה הבאה">›</button>
+    </div>
+  </div>
+
+  <!-- ══ HEADER ══ -->
+  <header class="topbar" role="banner">
+    <nav aria-label="ניווט ראשי">
+      <ul class="topbar-nav" role="list">
+        <li><a href="#gallery">עבודות</a></li>
+        <li><a href="#about">על אודות</a></li>
+        <li><a href="#contact">צור קשר</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- ══ MAIN ══ -->
+  <main id="main-content">
+
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <h1 class="hero-title" id="hero-heading">
+        <span class="hero-he">אדם לויד — נגרות בהתאמה אישית</span>
+        <span class="hero-connector" aria-hidden="true">·</span>
+        <span class="hero-en">Adam Lloyd — Custom Furniture</span>
+      </h1>
+    </section>
+
+    <!-- GALLERY -->
+    <section class="gallery-section" id="gallery" aria-labelledby="gallery-heading">
+      <div class="section-head">
+        <h2 class="eyebrow" id="gallery-heading">עבודות נבחרות</h2>
+        <span class="gallery-counter" id="gallery-counter" aria-live="polite" aria-atomic="true"></span>
+      </div>
+      <div class="gallery-grid" id="gallery-grid" role="list"></div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="about-section" id="about" aria-labelledby="about-heading">
+      <div class="about-sidebar">
+        <h2 class="eyebrow" id="about-heading" style="margin-bottom:.6rem">על אודות</h2>
+        <img class="about-photo" src="אני.jpg" alt="אדם לויד — נגר ויוצר" />
+        <p class="about-name">אדם לויד</p>
+        <p class="about-role">נגר ויוצר</p>
+      </div>
+      <div class="about-body">
+        <p>נעים מאוד, אני אדם.</p>
+        <p>הדרך המקצועית שלי התחילה בעולמות האקדמיה וההוראה, שם למדתי להעריך סדר, תכנון עומק ודיוק, אך תמיד פעמה בי התשוקה ליצור משהו מוחשי, לקחת חומר גלם ולהפוך אותו לרהיט שיש לו סיפור וערך.</p>
+        <p>הבחירה לעזוב את כיתת הלימוד ומסדרונות האקדמיה ולעבור לשולחן הנגרות ולרעש המכונות, נבעה מהרצון העמוק לחזור לעבודת כפיים אמיתית. בנגרייה אני משלב את הראייה המערכתית והדיוק האקדמי עם האהבה לעץ ולרהיטים עם ערך מוסף.</p>
+        <p>כל רהיט שיוצא מהנגרייה מתוכנן בקפידה ונבנה תוך הקפדה על הפרטים הקטנים ביותר, מתוך הבנה שרהיט טוב הוא כזה שמשלב פונקציונליות מושלמת עם אסתטיקה בלתי מתפשרת.</p>
+        <p>בין אם אתם מעצבי/מעצבות פנים, אדריכלים/אדריכליות או פשוט מחפשים נגרות איכותית לבית, צרו קשר ונקבע פגישה שבה נהפוך את החזון שלכם למציאות.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ══ FOOTER ══ -->
+  <footer id="contact" role="contentinfo">
+    <div>
+      <p class="footer-name">Adam Lloyd - Custom Furniture</p>
+      <p class="footer-sub" dir="rtl">רחוב הלהב 6, אזה"ת חולון</p>
+    </div>
+    <div class="footer-contact">
+      <a class="contact-label" href="https://wa.me/972525253280" target="_blank" rel="noopener" aria-label="שלח הודעת WhatsApp — צרו קשר">צרו קשר</a>
+      <a class="contact-phone" href="https://wa.me/972525253280" aria-label="שלח הודעת WhatsApp" target="_blank" rel="noopener">
+        052-5253280
+      </a>
+      <a class="contact-email" href="mailto:lloydadamtr@gmail.com" aria-label="שלח אימייל">
+        lloydadamtr@gmail.com
+      </a>
+    </div>
+  </footer>
+
+  <div class="footer-strip">
+    <span>© 2026 אדם לויד</span>
+    <a class="a11y-link" href="#a11y-statement"
+       aria-controls="a11y-statement" aria-expanded="false"
+       id="a11y-toggle">הצהרת נגישות</a>
+  </div>
+
+  <section id="a11y-statement" aria-labelledby="a11y-heading" aria-hidden="true">
+    <h2 id="a11y-heading">הצהרת נגישות</h2>
+    <p>אתר זה נבנה תוך שמירה על עקרונות הנגישות לפי תקן WCAG 2.1 רמה AA ובהתאם לתקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות), התשע"ג–2013.</p>
+    <p>כל התמונות כוללות טקסט חלופי (alt). הדף תומך בניווט מקלדת מלא, כולל תיבת הלייטבוקס. הגדרות ניגודיות עומדות בדרישות AA.</p>
+    <p>נתקלתם בבעיית נגישות? נשמח לשמוע — צרו קשר דרך מספר הטלפון בתחתית הדף.</p>
+    <button class="a11y-close" id="a11y-close" aria-label="סגור הצהרת נגישות">סגור ✕</button>
+  </section>
+
+  <script>
+    /* ═══════════════════════════════════════════════════════════════
+       📁 נתוני הגלריה — כאן עורכים את התמונות
+       ───────────────────────────────────────────────────────────────
+       כל שורה מייצגת פרויקט אחד. הפורמט:
+
+         {
+           file: 'שם הקובץ הראשי',      // תמונת הכריכה בגריד
+           desc: 'תיאור הפרויקט',        // כותרת + alt
+           extraImages: [                // תמונות נוספות לאותו פרויקט (אופציונלי)
+           { file: 'שם קובץ 2', desc: 'תיאור תמונה 2' },
+           { file: 'שם קובץ 3', desc: 'תיאור תמונה 3' },
+           ]
+           }
+           
+           • file        — ללא סיומת (הסקריפט מוסיף .jpg אוטומטית)
+           • desc        — מופיע בגריד, בלייטבוקס, ומשמש כ-alt
+           • extraImages — אופציונלי. אם קיים, חצים יופיעו בלייטבוקס
+           
+           ➕ פרויקט חדש: העתק בלוק { } שלם, שנה ושמור.
+           ➕ תמונה נוספת לפרויקט: הוסף שורה ל-extraImages.
+           ➖ למחוק: מחק את הבלוק המתאים.
+           ⚠️  כל הקבצים חייבים להיות באותה תיקייה כמו ה-HTML.
+    ═══════════════════════════════════════════════════════════════ */
+    const galleryData = [
+      
+      // ── הפרויקטים שלי ──────────────────────────────────────────
+      {
+        file: 'ארונית משקאות',
+        desc: 'ארונית משקאות מעץ בוק עם פורניר אגוז',
+        extraImages: [
+          { file: 'ארונית משקאות צד שמאל', desc: '' },
+          { file: 'ארונית משקאות צד ימין', desc: '' },
+        ]
+      },
+      {
+        file: 'ספסל פפיון',
+        desc: 'ספסל מעץ דובדבן, מחברים מסורתיים',
+        extraImages: [
+          { file: 'ספסל עם קופסה', desc: 'ספסל מעץ דובדבן - מבט נוסף ' },
+        ]
+      },
+      {
+        file: 'שולחן כתיבה דובדבן',
+        desc: 'שולחן מעץ דובדבן אירופאי בלתי גזום',
+        extraImages: [
+          { file: 'שולחן כתיבה דובדבן 2', desc: 'שולחן - מבט נוסף ' },
+           { file: 'שולחן כתיבה דובדבן 3', desc: 'שולחן - מבט נוסף ' },
+        ]
+      },
+      {
+        file: 'מזנון',
+        desc: 'מזנון מיד-סנטצ׳ורי, פורניר ועץ מלא',
+        extraImages: [
+          { file: 'מזנון 2', desc: 'מזנון מיד-סנטצ׳ורי — זווית נוספת' },
+        ]
+      },
+      {
+        file: 'שולחן כתיבה',
+        desc: 'שולחן כתיבה מעץ בוק בסגנון מיד-סנטצ׳ורי',
+        extraImages: [
+          { file: 'שולחן כתיבה 2', desc: 'שולחן כתיבה — זווית נוספת' },
+        ]
+      },
+      {
+        file: 'ארון בגדים',
+        desc: 'ארון בגדים עם מגירות פנימיות, חזיתות פורמייקה',
+        extraImages: [
+          { file: 'ארון בגדים פתוח', desc: 'ארון בגדים — מבט פנימי פתוח' },
+        ]
+      },
+      {
+        file: 'ארון ליבנה',
+        desc: 'ארון קיר מלביד ליבנה בגימור טבעי',
+      },
+      {
+        file: 'ארון קיר',
+        desc: 'ארון קיר בעיצוב נקי סביב חלון עם מסגרות עץ ישנות',
+      },
+      {
+        file: 'ארונית תבלינים',
+        desc: 'ארונית תבלינים מלביד ליבנה',
+        extraImages: [
+          { file: 'פרט ארונית תבלינים', desc: 'חיבור בגרונג' },
+        ]
+      },
+      {
+        file: 'מטבח ליבנה',
+        desc: 'מטבח ליבנה בחלל קטן ומאתגר',
+      },
+{
+        file: 'ארונית דיסקים',
+        desc: 'ארונית דיסקים בצבע שחור אטום',
+        extraImages: [
+          { file: 'ארונית דיסקים שחורה - מבט נוסף', desc: 'ארונית דיסקים שחורה - מבט נוסף' },
+        ]
+      },
+     {
+        file: 'חלל חנות',
+        desc: 'חלל חנות מלביד לבנה',
+        extraImages: [
+          { file: 'חלל חנות 2', desc: 'חלל חנות - מבט נוסף' },
+        ]
+      }, 
+       {
+        file: 'עץ חיים אלון בלתי גזום',
+        desc: 'עבור בית בניר עוז, תליה סמויה על הקיר',
+        extraImages: [
+          { file: 'עץ חיים אלון בלתי גזום 2', desc: 'עץ חיים - מבט נוסף' },
+        ]
+      }, 
+      // ── 📌 הוסף כאן פרויקטים נוספים לפי הצורך ─────────────────
+      // {
+      //   file: 'שם הקובץ הראשי',
+      //   desc: 'תיאור הפרויקט',
+      //   extraImages: [
+      //     { file: 'שם קובץ 2', desc: 'תיאור תמונה 2' },
+      //   ]
+      // },
+
+    ];
+
+    /* ═══════════════════════════════════════════════════════════════
+       GALLERY BUILD
+    ═══════════════════════════════════════════════════════════════ */
+    const grid    = document.getElementById('gallery-grid');
+    const counter = document.getElementById('gallery-counter');
+    const pad     = n => String(n).padStart(2, '0');
+
+    // Only track entries whose image actually loads
+    const loadedItems = [];   // { index in galleryData, file, desc }
+
+    let visibleCount = galleryData.length;
+    counter.textContent = pad(visibleCount);
+
+    galleryData.forEach((item, dataIndex) => {
+      const listItem = document.createElement('div');
+      listItem.setAttribute('role', 'listitem');
+
+      const card = document.createElement('article');
+      card.className = 'g-card';
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('aria-label', `${item.file} — ${item.desc}`);
+
+      // ── thumbnail ──
+      const thumb = document.createElement('div');
+      thumb.className = 'g-thumb';
+
+      const img = document.createElement('img');
+      img.src     = item.file + '.jpg';
+      img.alt     = item.desc;   /* alt מבוסס על התיאור */
+      img.loading = 'lazy';
+
+      img.addEventListener('load', () => {
+        // Build the full images array: main image + any extraImages
+        const images = [{ file: item.file, desc: item.desc }];
+        if (Array.isArray(item.extraImages)) {
+          item.extraImages.forEach(e => images.push({ file: e.file, desc: e.desc }));
+        }
+
+        const lbIndex = loadedItems.length;
+        loadedItems.push({ file: item.file, desc: item.desc, images });
+
+        // Open lightbox on click or Enter/Space
+        const openLb = () => openLightbox(lbIndex);
+        card.addEventListener('click', openLb);
+        card.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLb(); }
+        });
+      });
+
+      img.addEventListener('error', () => {
+        img.style.display = 'none';
+        const missing = document.createElement('p');
+        missing.className   = 'g-missing';
+        missing.textContent = 'Missing: ' + item.file + '.jpg';
+        thumb.appendChild(missing);
+        visibleCount--;
+        counter.textContent = pad(visibleCount);
+      });
+
+      // ── title ──
+      const title = document.createElement('p');
+      title.className   = 'g-title';
+      title.textContent = item.file;
+      title.setAttribute('aria-hidden', 'true');
+
+      // ── description ──
+      const desc = document.createElement('p');
+      desc.className   = 'g-desc';
+      desc.textContent = item.desc;
+      desc.setAttribute('aria-hidden', 'true');
+
+      thumb.appendChild(img);
+      card.appendChild(thumb);
+      card.appendChild(title);
+      card.appendChild(desc);
+      listItem.appendChild(card);
+      grid.appendChild(listItem);
+    });
+
+    /* ═══════════════════════════════════════════════════════════════
+       LIGHTBOX — two-level navigation
+         currentProject  = index in loadedItems (which project)
+         currentImgIndex = index within that project's images array
+    ═══════════════════════════════════════════════════════════════ */
+    const overlay   = document.getElementById('lb-overlay');
+    const lbImg     = document.getElementById('lb-img');
+    const lbTitle   = document.getElementById('lb-caption-title');
+    const lbDesc    = document.getElementById('lb-caption-desc');
+    const lbCounter = document.getElementById('lb-counter');
+    const lbDots    = document.getElementById('lb-dots');
+    const lbClose   = document.getElementById('lb-close');
+    const lbPrev    = document.getElementById('lb-prev');
+    const lbNext    = document.getElementById('lb-next');
+
+    let currentProject  = 0;
+    let currentImgIndex = 0;
+    let lastFocused     = null;
+
+    function openLightbox(projectIndex) {
+      currentProject  = projectIndex;
+      currentImgIndex = 0;
+      lastFocused     = document.activeElement;
+      renderSlide();
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('lb-open');
+      lbClose.focus();
+    }
+
+    function closeLightbox() {
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('lb-open');
+      if (lastFocused) lastFocused.focus();
+    }
+
+    function renderSlide() {
+      const project = loadedItems[currentProject];
+      const images  = project.images;
+      const img     = images[currentImgIndex];
+      const total   = images.length;
+
+      lbImg.src           = img.file + '.jpg';
+      lbImg.alt           = img.desc;
+      lbTitle.textContent = project.file;          // project name stays fixed
+      lbDesc.textContent  = img.desc;              // per-image description
+
+      // Counter: "תמונה 1 מתוך 3"
+      lbCounter.textContent = total > 1
+        ? `${currentProject + 1} / ${loadedItems.length}  ·  תמונה ${currentImgIndex + 1} מתוך ${total}`
+        : `${currentProject + 1} / ${loadedItems.length}`;
+
+      // Show/hide arrow buttons based on whether multi-image
+      lbPrev.style.visibility = total > 1 ? 'visible' : 'hidden';
+      lbNext.style.visibility = total > 1 ? 'visible' : 'hidden';
+
+      // Render dot indicators
+      lbDots.innerHTML = '';
+      if (total > 1) {
+        images.forEach((_, i) => {
+          const dot = document.createElement('button');
+          dot.className  = 'lb-dot' + (i === currentImgIndex ? ' active' : '');
+          dot.setAttribute('role', 'tab');
+          dot.setAttribute('aria-label', `תמונה ${i + 1}`);
+          dot.setAttribute('aria-selected', String(i === currentImgIndex));
+          dot.addEventListener('click', () => { currentImgIndex = i; renderSlide(); });
+          lbDots.appendChild(dot);
+        });
+      }
+    }
+
+    function navigate(dir) {
+      const images = loadedItems[currentProject].images;
+      currentImgIndex = (currentImgIndex + dir + images.length) % images.length;
+      renderSlide();
+    }
+
+    lbClose.addEventListener('click', closeLightbox);
+    lbPrev.addEventListener('click',  () => navigate(-1));
+    lbNext.addEventListener('click',  () => navigate(+1));
+
+    // Click backdrop to close
+    overlay.addEventListener('click', e => { if (e.target === overlay) closeLightbox(); });
+
+    // Keyboard: Escape closes, arrows navigate within project images
+    document.addEventListener('keydown', e => {
+      if (!overlay.classList.contains('open')) return;
+      if (e.key === 'Escape')                                    closeLightbox();
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp')         navigate(-1);
+      if (e.key === 'ArrowLeft'  || e.key === 'ArrowDown')       navigate(+1);
+    });
+
+    /* ═══════════════════════════════════════════════════════════════
+       ACCESSIBILITY STATEMENT TOGGLE
+    ═══════════════════════════════════════════════════════════════ */
+    const a11yToggle = document.getElementById('a11y-toggle');
+    const a11yPanel  = document.getElementById('a11y-statement');
+    const a11yClose  = document.getElementById('a11y-close');
+
+    a11yToggle.addEventListener('click', e => {
+      e.preventDefault();
+      const isOpen = a11yPanel.classList.toggle('open');
+      a11yPanel.setAttribute('aria-hidden', String(!isOpen));
+      a11yToggle.setAttribute('aria-expanded', String(isOpen));
+      if (isOpen) { a11yClose.focus(); a11yPanel.scrollIntoView({ behavior: 'smooth' }); }
+    });
+
+    a11yClose.addEventListener('click', () => {
+      a11yPanel.classList.remove('open');
+      a11yPanel.setAttribute('aria-hidden', 'true');
+      a11yToggle.setAttribute('aria-expanded', 'false');
+      a11yToggle.focus();
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && a11yPanel.classList.contains('open')) a11yClose.click();
+    });
+  </script>
+
+</body>
+</html>
